@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { View, Text, Pressable } from 'react-native'
 import { useRouter } from 'expo-router'
+import { LinearGradient } from 'expo-linear-gradient'
 import {
   Screen,
   Card,
@@ -68,8 +69,8 @@ export default function PatientHomeScreen() {
       <Reveal>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View>
-            <Text style={{ fontSize: fs(13.5), color: T.textMuted, marginBottom: 2 }}>{formatLongFrDate()}</Text>
-            <Text style={{ fontFamily: Fonts.display, fontSize: fs(28), color: T.text, letterSpacing: -0.4 }}>
+            <Text style={{ fontSize: fs(15), color: T.textMuted, letterSpacing: 0.3 }}>{formatLongFrDate()}</Text>
+            <Text style={{ fontFamily: Fonts.display, fontSize: fs(28), color: T.text, letterSpacing: -0.4, marginTop: 4 }}>
               {greeting()}{name ? `, ${name}` : ''}
             </Text>
           </View>
@@ -95,47 +96,77 @@ export default function PatientHomeScreen() {
             </Text>
           </Card>
         ) : (
-          <Card>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Tag icon="leaf">Séance du jour</Tag>
-              <Text style={{ fontSize: fs(13.5), color: T.textMuted }}>≈ {totalMinutes} min</Text>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 16 }}>
-              <Ring value={progress} size={84} stroke={9} color={progress >= 1 ? T.good : T.primary}>
+          <LinearGradient
+            colors={[T.surface, T.faint]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 26,
+              padding: 22,
+              borderWidth: 1,
+              borderColor: T.border,
+              shadowColor: T.shadowColor,
+              shadowOffset: { width: 0, height: 8 },
+              shadowOpacity: 0.18,
+              shadowRadius: 14,
+              elevation: 3,
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
+              <View style={{ flex: 1 }}>
+                <Tag icon="leaf">Séance du jour</Tag>
+                <Text style={{ fontSize: fs(15), color: T.textMuted, marginTop: 10 }}>
+                  {doneCount} sur {total} exercices · ≈ {totalMinutes} min
+                </Text>
+              </View>
+              <Ring value={progress} size={76} stroke={8.5} color={progress >= 1 ? T.good : T.primary}>
                 <Text style={{ fontFamily: Fonts.display, fontSize: fs(22), color: T.text }}>
                   {Math.round(progress * 100)}%
                 </Text>
               </Ring>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: Fonts.display, fontSize: fs(20), color: T.text, letterSpacing: -0.2 }}>
-                  {doneCount} sur {total} exercices
-                </Text>
-                <Text style={{ fontSize: fs(14.5), color: T.textMuted, marginTop: 2 }}>{programTitle}</Text>
-              </View>
             </View>
-            <View style={{ height: 16 }} />
-            <Btn title={ctaLabel} full icon="play" onPress={startSession} />
-          </Card>
+            <Text
+              style={{
+                fontFamily: Fonts.display,
+                fontSize: fs(24),
+                color: T.text,
+                lineHeight: fs(24) * 1.12,
+                letterSpacing: -0.2,
+                marginTop: 12,
+              }}
+            >
+              {programTitle}
+            </Text>
+            <View style={{ marginTop: 18 }}>
+              <Btn title={ctaLabel} full icon="play" onPress={startSession} />
+            </View>
+          </LinearGradient>
         )}
       </Reveal>
 
       {/* Stats série / douleur */}
       <Reveal delay={120}>
         <View style={{ flexDirection: 'row', gap: 12 }}>
-          <Card style={{ flex: 1 }}>
-            <IconTile name="flame" bg={T.faint} color="#C98A5C" size={40} />
-            <Text style={{ fontFamily: Fonts.display, fontSize: fs(26), color: T.text, marginTop: 10 }}>
-              {streak} {streak <= 1 ? 'jour' : 'jours'}
+          <Card style={{ flex: 1, padding: 16 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Icon name="flame" size={20} color={T.primary} />
+              <Text style={{ fontSize: fs(14), color: T.textMuted }}>Série</Text>
+            </View>
+            <Text style={{ fontFamily: Fonts.display, fontSize: fs(26), color: T.text, marginTop: 8 }}>
+              {streak} <Text style={{ fontSize: fs(15), color: T.textMuted }}>{streak <= 1 ? 'jour' : 'jours'}</Text>
             </Text>
-            <Text style={{ fontSize: fs(13.5), color: T.textMuted }}>Série en cours</Text>
           </Card>
-          <Card style={{ flex: 1 }}>
-            <IconTile name="heart" bg={T.faint} color={T.danger} size={40} />
-            <Text style={{ fontFamily: Fonts.display, fontSize: fs(26), color: T.text, marginTop: 10 }}>
-              {currentPain != null ? `${currentPain}/10` : '—'}
-            </Text>
-            <Text style={{ fontSize: fs(13.5), color: T.textMuted }}>
-              Douleur{trend > 0 ? ' ↓ en baisse' : ''}
+          <Card style={{ flex: 1, padding: 16 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Icon name="heart" size={20} color={T.good} />
+              <Text style={{ fontSize: fs(14), color: T.textMuted }}>Douleur</Text>
+            </View>
+            <Text style={{ fontFamily: Fonts.display, fontSize: fs(26), color: T.text, marginTop: 8 }}>
+              {currentPain != null ? currentPain : '—'}
+              {currentPain != null && <Text style={{ fontSize: fs(15), color: T.textMuted }}>/10</Text>}
+              {trend > 0 && (
+                <Text style={{ fontSize: fs(13), color: T.good }}>  ↓ en baisse</Text>
+              )}
             </Text>
           </Card>
         </View>
@@ -151,16 +182,16 @@ export default function PatientHomeScreen() {
             <Card><Skeleton height={48} /></Card>
           ) : nextMed ? (
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-              <IconTile name="pill" />
+              <IconTile name="pill" bg={T.faint} color={T.primary} />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: fs(16.5), fontWeight: '700', color: T.text }}>
+                <Text style={{ fontSize: fs(17), fontWeight: '600', color: T.text }}>
                   {nextMed.name}{nextMed.dose ? ` · ${nextMed.dose}` : ''}
                 </Text>
-                <Text style={{ fontSize: fs(14), color: T.textMuted, marginTop: 2 }}>
+                <Text style={{ fontSize: fs(14.5), color: T.textMuted, marginTop: 2 }}>
                   {nextMed.schedule_time ? `Prochaine prise à ${nextMed.schedule_time}` : 'À prendre aujourd\'hui'}
                 </Text>
               </View>
-              {nextMed.schedule_time ? <Tag>{nextMed.schedule_time}</Tag> : null}
+              {nextMed.schedule_time ? <Tag bg={T.surfaceAlt} color={T.text}>{nextMed.schedule_time}</Tag> : null}
             </Card>
           ) : meds.length > 0 ? (
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
@@ -179,14 +210,14 @@ export default function PatientHomeScreen() {
             >
               <IconTile name="calendar" bg={T.goodSoft} color={T.good} />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: fs(16.5), fontWeight: '700', color: T.text }}>
+                <Text style={{ fontSize: fs(17), fontWeight: '600', color: T.text }}>
                   Séance avec {firstName(practitionerQ.data?.full_name) || 'votre kiné'}
                 </Text>
-                <Text style={{ fontSize: fs(14), color: T.textMuted, marginTop: 2 }}>
+                <Text style={{ fontSize: fs(14.5), color: T.textMuted, marginTop: 2 }}>
                   {formatLongFrDate(new Date(apptQ.data.scheduled_at))} · {formatTime(apptQ.data.scheduled_at)}
                 </Text>
               </View>
-              <Icon name="chevronR" size={fs(20)} color={T.textFaint} />
+              <Icon name="chevronR" size={20} color={T.textFaint} />
             </Card>
           ) : null}
         </View>
@@ -200,10 +231,14 @@ export default function PatientHomeScreen() {
           style={({ pressed }) => ({
             flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: 'center',
-            gap: 10,
-            paddingVertical: 14,
-            opacity: pressed ? 0.7 : 1,
+            gap: 14,
+            paddingVertical: 16,
+            paddingHorizontal: 18,
+            borderRadius: 22,
+            backgroundColor: T.surface,
+            borderWidth: 1.5,
+            borderColor: T.borderStrong,
+            opacity: pressed ? 0.85 : 1,
           })}
         >
           <View
@@ -218,7 +253,12 @@ export default function PatientHomeScreen() {
           >
             <Icon name="phone" size={22} color={T.danger} />
           </View>
-          <Text style={{ fontSize: fs(16), fontWeight: '600', color: T.danger }}>Besoin d'aide ?</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: fs(16.5), fontWeight: '700', color: T.text }}>Besoin d'aide ?</Text>
+            <Text style={{ fontSize: fs(14), color: T.textMuted, marginTop: 2 }}>
+              Appeler un proche ou les secours
+            </Text>
+          </View>
         </Pressable>
       </Reveal>
 
