@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="only light" />
+<meta name="darkreader-lock" />
+<title>VitalMove — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: only light !important; }
+  html { color-scheme: only light; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #efe9e0 0%, #e7ddcf 60%, #e1d6c6 100%);
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  #stage { min-height: 100dvh; display: grid; place-items: center; }
+  button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  .vm-scroll::-webkit-scrollbar { width: 0; height: 0; }
+  .vm-scroll { scrollbar-width: none; }
+  .vm-press { transition: transform 0.16s cubic-bezier(.3,.7,.3,1), filter 0.16s ease; }
+  .vm-press:active { transform: scale(0.965); filter: brightness(0.98); }
+
+  @keyframes vmFadeUp   { from { opacity: 0; transform: translateY(var(--vm-y, 14px)); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes vmFadeSlide{ from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes vmFadeIn   { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vmScreen   { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes vmSheetUp  { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes vmGrow     { from { transform: scaleY(0); opacity: 0.4; } to { transform: scaleY(1); opacity: 1; } }
+  @keyframes vmBreathe  { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .vm-breathe { animation: vmBreathe 3.4s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body>
+  <div id="stage"><div id="root"></div></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="frames/ios-frame.jsx"></script>
+  <script type="text/babel" src="frames/tweaks-panel.jsx"></script>
+  <script type="text/babel" src="app/theme.jsx"></script>
+  <script type="text/babel" src="app/data.jsx"></script>
+  <script type="text/babel" src="app/onboarding.jsx"></script>
+  <script type="text/babel" src="app/home.jsx"></script>
+  <script type="text/babel" src="app/exercises.jsx"></script>
+  <script type="text/babel" src="app/progress-profile.jsx"></script>
+
+  <script type="text/babel">
+    const VM = window.VM;
+
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "direction": "serenite",
+      "accentColor": "#6E93B9",
+      "font": "editorial",
+      "textSize": "grand"
+    }/*EDITMODE-END*/;
+
+    const HEX2ACCENT = { '#C07E59': 'terracotta', '#6E9C84': 'sauge', '#9085B6': 'lavande', '#6E93B9': 'ciel' };
+
+    // bottom tab bar
+    function TabBar({ tab, setTab, T }) {
+      const items = [
+        { key: 'home', icon: 'home', label: 'Accueil' },
+        { key: 'exercises', icon: 'dumbbell', label: 'Exercices' },
+        { key: 'progress', icon: 'trend', label: 'Progrès' },
+        { key: 'profile', icon: 'user', label: 'Profil' },
+      ];
+      return (
+        <div style={{
+          display: 'flex', padding: '10px 10px 28px', gap: 2,
+          background: T.surface, borderTop: `1px solid ${T.border}`,
+          boxShadow: '0 -10px 30px -22px rgba(0,0,0,0.25)',
+        }}>
+          {items.map((it) => {
+            const active = tab === it.key;
+            return (
+              <button key={it.key} onClick={() => setTab(it.key)} className="vm-press" style={{
+                flex: 1, background: 'none', border: 'none', cursor: 'pointer',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, padding: '6px 0',
+              }}>
+                <div style={{
+                  width: 52, height: 32, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: active ? T.faint : 'transparent', transition: 'background 0.3s ease',
+                }}>
+                  <VM.Icon name={it.icon} size={23} color={active ? T.primary : T.textFaint} stroke={active ? 2.2 : 2} />
+                </div>
+                <span style={{
+                  fontFamily: T.fonts.body, fontSize: T.fs(11.5), fontWeight: active ? 700 : 500,
+                  color: active ? T.primary : T.textFaint, letterSpacing: 0.1,
+                }}>{it.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    function Stage({ children }) {
+      const ref = React.useRef(null);
+      React.useEffect(() => {
+        const fit = () => {
+          const s = Math.min(1, (window.innerHeight - 24) / 874, (window.innerWidth - 24) / 402);
+          if (ref.current) ref.current.style.transform = `scale(${s})`;
+        };
+        fit();
+        window.addEventListener('resize', fit);
+        return () => window.removeEventListener('resize', fit);
+      }, []);
+      return <div ref={ref} style={{ transformOrigin: 'center center' }}>{children}</div>;
+    }
+
+    // transition-based screen fade, re-triggered on each tab change via key.
+    function FadeKey({ children }) {
+      const on = VM.useReveal(20);
+      return (
+        <div style={{
+          opacity: on ? 1 : 0,
+          transform: on ? 'none' : 'translateY(8px)',
+          transition: 'opacity 0.46s cubic-bezier(.22,.61,.36,1), transform 0.46s cubic-bezier(.22,.61,.36,1)',
+        }}>{children}</div>
+      );
+    }
+
+    function App() {
+      const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+      const T = React.useMemo(
+        () => VM.makeTheme({ ...t, accent: HEX2ACCENT[t.accentColor] || 'terracotta' }),
+        [t.direction, t.accentColor, t.font, t.textSize]
+      );
+
+      const [phase, setPhase] = React.useState('onboarding'); // onboarding | app
+      const [tab, setTab] = React.useState('home');
+      const [player, setPlayer] = React.useState(null); // null | start index
+      const [emergency, setEmergency] = React.useState(false);
+
+      const openPlayer = (i) => setPlayer(i);
+
+      let screen;
+      if (tab === 'home') screen = <VM.Home go={setTab} onStartSession={() => openPlayer(0)} onOpenExercise={openPlayer} onEmergency={() => setEmergency(true)} />;
+      else if (tab === 'exercises') screen = <VM.Exercises onOpen={openPlayer} onStartAll={() => openPlayer(0)} />;
+      else if (tab === 'progress') screen = <VM.Progress />;
+      else screen = <VM.Profile onEmergency={() => setEmergency(true)} />;
+
+      return (
+        <VM.Ctx.Provider value={T}>
+          <Stage>
+            <IOSDevice width={402} height={874}>
+              {phase === 'onboarding' ? (
+                <VM.Onboarding onDone={() => setPhase('app')} />
+              ) : (
+                <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: `linear-gradient(180deg, ${T.bgTop}, ${T.bg})` }}>
+                  <div className="vm-scroll" style={{ flex: 1, overflow: 'auto' }}>
+                    <div style={{ paddingTop: 54 }}>
+                      <FadeKey key={tab}>
+                        {screen}
+                      </FadeKey>
+                    </div>
+                  </div>
+                  <TabBar tab={tab} setTab={setTab} T={T} />
+                </div>
+              )}
+
+              {player !== null && <VM.Player startIndex={player} onClose={() => setPlayer(null)} />}
+              {emergency && <VM.Emergency onClose={() => setEmergency(false)} />}
+            </IOSDevice>
+          </Stage>
+
+          <TweaksPanel>
+            <TweakSection label="Ambiance" />
+            <TweakRadio label="Direction" value={t.direction}
+              options={[{ value: 'chaleur', label: 'Chaleur' }, { value: 'serenite', label: 'Sérénité' }]}
+              onChange={(v) => setTweak('direction', v)} />
+            <TweakColor label="Accent" value={t.accentColor}
+              options={['#C07E59', '#6E9C84', '#9085B6', '#6E93B9']}
+              onChange={(v) => setTweak('accentColor', v)} />
+
+            <TweakSection label="Typographie & lisibilité" />
+            <TweakRadio label="Police" value={t.font}
+              options={[{ value: 'editorial', label: 'Éditorial' }, { value: 'sans', label: 'Sobre' }]}
+              onChange={(v) => setTweak('font', v)} />
+            <TweakRadio label="Taille du texte" value={t.textSize}
+              options={[{ value: 'standard', label: 'Standard' }, { value: 'confort', label: 'Confort' }, { value: 'grand', label: 'Grand' }]}
+              onChange={(v) => setTweak('textSize', v)} />
+
+            <TweakSection label="Navigation" />
+            <TweakButton label="Revoir l'introduction" onClick={() => setPhase('onboarding')} />
+          </TweaksPanel>
+        </VM.Ctx.Provider>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+
+  <style id="__om-edit-overrides"></style>
+</body>
+</html>

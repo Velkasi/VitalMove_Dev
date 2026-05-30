@@ -1,0 +1,39 @@
+# Expo
+.expo/
+dist/
+web-build/
+
+# Node
+node_modules/
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Environment variables — NE JAMAIS committer
+.env.local
+.env.*.local
+.env
+
+# Native builds
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+
+# macOS
+.DS_Store
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# TypeScript auto-generated
+types/database.types.ts
