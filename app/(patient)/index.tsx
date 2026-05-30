@@ -17,6 +17,7 @@ import {
   T,
   useFs,
 } from '@/components/patient/vm'
+import { Fonts } from '@/lib/constants'
 import { EmergencySheet } from '@/components/patient/EmergencySheet'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { usePatientId } from '@/hooks/usePatientId'
@@ -68,7 +69,7 @@ export default function PatientHomeScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View>
             <Text style={{ fontSize: fs(13.5), color: T.textMuted, marginBottom: 2 }}>{formatLongFrDate()}</Text>
-            <Text style={{ fontSize: fs(27), fontWeight: '700', color: T.text }}>
+            <Text style={{ fontFamily: Fonts.display, fontSize: fs(28), color: T.text, letterSpacing: -0.4 }}>
               {greeting()}{name ? `, ${name}` : ''}
             </Text>
           </View>
@@ -101,12 +102,12 @@ export default function PatientHomeScreen() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 16 }}>
               <Ring value={progress} size={84} stroke={9} color={progress >= 1 ? T.good : T.primary}>
-                <Text style={{ fontSize: fs(20), fontWeight: '700', color: T.text }}>
+                <Text style={{ fontFamily: Fonts.display, fontSize: fs(22), color: T.text }}>
                   {Math.round(progress * 100)}%
                 </Text>
               </Ring>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: fs(18.5), fontWeight: '700', color: T.text }}>
+                <Text style={{ fontFamily: Fonts.display, fontSize: fs(20), color: T.text, letterSpacing: -0.2 }}>
                   {doneCount} sur {total} exercices
                 </Text>
                 <Text style={{ fontSize: fs(14.5), color: T.textMuted, marginTop: 2 }}>{programTitle}</Text>
@@ -123,14 +124,14 @@ export default function PatientHomeScreen() {
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Card style={{ flex: 1 }}>
             <IconTile name="flame" bg={T.faint} color="#C98A5C" size={40} />
-            <Text style={{ fontSize: fs(24), fontWeight: '700', color: T.text, marginTop: 10 }}>
+            <Text style={{ fontFamily: Fonts.display, fontSize: fs(26), color: T.text, marginTop: 10 }}>
               {streak} {streak <= 1 ? 'jour' : 'jours'}
             </Text>
             <Text style={{ fontSize: fs(13.5), color: T.textMuted }}>Série en cours</Text>
           </Card>
           <Card style={{ flex: 1 }}>
             <IconTile name="heart" bg={T.faint} color={T.danger} size={40} />
-            <Text style={{ fontSize: fs(24), fontWeight: '700', color: T.text, marginTop: 10 }}>
+            <Text style={{ fontFamily: Fonts.display, fontSize: fs(26), color: T.text, marginTop: 10 }}>
               {currentPain != null ? `${currentPain}/10` : '—'}
             </Text>
             <Text style={{ fontSize: fs(13.5), color: T.textMuted }}>

@@ -18,7 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Svg, { Circle } from 'react-native-svg'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
-import { Theme, TextScale } from '@/lib/constants'
+import { Theme, TextScale, Fonts } from '@/lib/constants'
 import { useUIStore } from '@/stores/uiStore'
 
 export const T = Theme
@@ -375,7 +375,7 @@ export function StatTile({ icon, value, label, accent }: { icon: IconName; value
   return (
     <Card style={{ flex: 1 }}>
       <IconTile name={icon} bg={T.faint} color={accent || T.deep} size={40} />
-      <Text style={{ fontSize: fs(26), fontWeight: '700', color: T.text, marginTop: 12 }}>{value}</Text>
+      <Text style={{ fontFamily: Fonts.display, fontSize: fs(26), color: T.text, marginTop: 12 }}>{value}</Text>
       <Text style={{ fontSize: fs(13.5), color: T.textMuted, marginTop: 2 }}>{label}</Text>
     </Card>
   )
@@ -499,9 +499,9 @@ export function Screen({
 // ─────────────────────────────────────────── styles partagés
 const styles = StyleSheet.create({
   shadowSoft: {
-    shadowColor: '#385644',
+    shadowColor: T.shadowColor,
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.18,
     shadowRadius: 14,
     elevation: 3,
   },

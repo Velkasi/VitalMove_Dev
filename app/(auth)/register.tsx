@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { registerPractitioner } from '@/services/auth.service'
-import { Colors, BorderRadius, Spacing, FontSize } from '@/lib/constants'
+import { Colors, BorderRadius, Spacing, FontSize, Fonts } from '@/lib/constants'
 
 export default function RegisterScreen() {
   const router = useRouter()
@@ -94,10 +94,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.main,
   },
   title: {
+    fontFamily: Fonts.display,
     fontSize: FontSize['3xl'],
-    fontWeight: '700',
-    color: Colors.primary[500],
+    color: Colors.primary[900],
     textAlign: 'center',
+    letterSpacing: -0.4,
     marginBottom: Spacing.xs,
   },
   subtitle: {

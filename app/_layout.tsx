@@ -1,12 +1,35 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Slot, useRouter, useSegments } from 'expo-router'
 import { useEffect } from 'react'
+import { Text, TextInput } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { useFonts } from 'expo-font'
+import {
+  Newsreader_400Regular,
+  Newsreader_500Medium,
+  Newsreader_600SemiBold,
+} from '@expo-google-fonts/newsreader'
+import {
+  HankenGrotesk_400Regular,
+  HankenGrotesk_500Medium,
+  HankenGrotesk_600SemiBold,
+  HankenGrotesk_700Bold,
+} from '@expo-google-fonts/hanken-grotesk'
 import { Toast } from '@/components/ui/Toast'
+import { Fonts } from '@/lib/constants'
 import { useAuthStore } from '@/stores/authStore'
 import { useUIStore } from '@/stores/uiStore'
 import { supabase } from '@/services/supabase'
+
+// Police de corps par défaut sur tous les <Text>/<TextInput> (typo VitalMove).
+// Les titres éditoriaux appliquent Fonts.display (Newsreader) explicitement.
+const RNText = Text as unknown as { defaultProps?: { style?: unknown } }
+const RNTextInput = TextInput as unknown as { defaultProps?: { style?: unknown } }
+RNText.defaultProps = RNText.defaultProps || {}
+RNText.defaultProps.style = [{ fontFamily: Fonts.body }, RNText.defaultProps.style]
+RNTextInput.defaultProps = RNTextInput.defaultProps || {}
+RNTextInput.defaultProps.style = [{ fontFamily: Fonts.body }, RNTextInput.defaultProps.style]
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -22,6 +45,16 @@ export default function RootLayout() {
   const { hydrated, onboardingSeen, hydrate } = useUIStore()
   const segments = useSegments()
   const router = useRouter()
+
+  const [fontsLoaded] = useFonts({
+    Newsreader_400Regular,
+    Newsreader_500Medium,
+    Newsreader_600SemiBold,
+    HankenGrotesk_400Regular,
+    HankenGrotesk_500Medium,
+    HankenGrotesk_600SemiBold,
+    HankenGrotesk_700Bold,
+  })
 
   // Hydrate les préférences persistées (onboarding, taille de texte).
   useEffect(() => {
@@ -57,6 +90,10 @@ export default function RootLayout() {
       router.replace('/(patient)')
     }
   }, [hydrated, onboardingSeen, session, role])
+
+  // Attendre le chargement des polices éditoriales avant le premier rendu
+  // (évite le flash en police système).
+  if (!fontsLoaded) return null
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

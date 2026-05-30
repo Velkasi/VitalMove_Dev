@@ -1,29 +1,31 @@
 // Design tokens — VitalMove (design canonique du projet).
-// Thème figé : direction "sérénité", accent "sauge", police éditoriale, taille "confort".
-// Référence : design/vitalmove/project/app/theme.jsx
+// Thème figé (handoff Claude Design) : direction "chaleur", accent "sauge",
+// police éditoriale (Newsreader + Hanken Grotesk), taille "confort".
+// Source de vérité : design/vitalmove/project/app/theme.jsx (TWEAK_DEFAULTS du HTML).
 //
 // `Colors`/`Spacing`/`BorderRadius`/`FontSize` conservent la forme historique (compat des
 // écrans existants) mais portent les valeurs VitalMove. `Theme` expose le jeu complet de
-// tokens utilisé par les atoms (components/ui/) construits au Goal 1.
+// tokens utilisé par les atoms (components/patient/vm.tsx, components/ui/).
 
-// ─────────────────────────────────────────── Thème complet VitalMove (sérénité + sauge)
+// ─────────────────────────────────────────── Thème complet VitalMove (chaleur + sauge)
 export const Theme = {
-  // neutres — direction "sérénité"
-  bg: '#E8EEE9',
-  bgTop: '#EEF3EE',
-  surface: '#FBFDFA',
-  surfaceAlt: '#DFE8E0',
-  surfaceSunk: '#D8E2DA',
-  text: '#2C3732',
-  textMuted: '#74837A',
-  textFaint: '#A3B0A7',
-  border: 'rgba(44,55,50,0.08)',
-  borderStrong: 'rgba(44,55,50,0.14)',
-  shadow: '0 18px 40px -20px rgba(56,86,68,0.28)',
-  shadowSoft: '0 8px 24px -14px rgba(56,86,68,0.20)',
-  scrim: 'rgba(34,48,40,0.42)',
+  // neutres — direction "chaleur" (fond crème chaleureux)
+  bg: '#F3ECE2',
+  bgTop: '#F8F2EA',
+  surface: '#FEFBF6',
+  surfaceAlt: '#F4EADD',
+  surfaceSunk: '#EFE4D6',
+  text: '#3A332C',
+  textMuted: '#8B8073',
+  textFaint: '#B7AC9D',
+  border: 'rgba(58,51,44,0.08)',
+  borderStrong: 'rgba(58,51,44,0.14)',
+  shadow: '0 18px 40px -20px rgba(120,86,54,0.30)',
+  shadowSoft: '0 8px 24px -14px rgba(120,86,54,0.22)',
+  shadowColor: '#785636', // teinte d'ombre chaude (RN shadowColor)
+  scrim: 'rgba(58,46,36,0.42)',
 
-  // accent — "sauge"
+  // accent — "sauge" (vert doux)
   primary: '#6E9C84',
   deep: '#547D66',
   soft: '#D4E2D9',
