@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { useRouter } from 'expo-router'
 import { signInWithEmail } from '@/services/auth.service'
 import { Colors, BorderRadius, Spacing, FontSize } from '@/lib/constants'
 
 export default function LoginScreen() {
+  const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -55,6 +57,20 @@ export default function LoginScreen() {
       >
         <Text style={styles.buttonText}>{isLoading ? 'Connexion...' : 'Se connecter'}</Text>
       </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.forgotRow}
+        onPress={() => router.push('/(auth)/forgot-password')}
+      >
+        <Text style={styles.linkText}>Mot de passe oublié ?</Text>
+      </TouchableOpacity>
+
+      <View style={styles.signupRow}>
+        <Text style={styles.signupText}>Pas encore de compte ? </Text>
+        <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
+          <Text style={styles.signupLink}>Créer un compte</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   )
 }
@@ -102,5 +118,28 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: FontSize.md,
     fontWeight: '600',
+  },
+  forgotRow: {
+    marginTop: Spacing.md,
+    alignItems: 'center',
+  },
+  linkText: {
+    fontSize: FontSize.md,
+    color: Colors.text.secondary,
+  },
+  signupRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: Spacing.lg,
+  },
+  signupText: {
+    fontSize: FontSize.md,
+    color: Colors.text.secondary,
+  },
+  signupLink: {
+    fontSize: FontSize.md,
+    fontWeight: '600',
+    color: Colors.primary[500],
   },
 })
