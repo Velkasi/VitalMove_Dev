@@ -1,6 +1,6 @@
 # VitalMove — Plan d'action d'implémentation
 
-_Design validé le 2026-05-30 — Kine_SaaS_POC_
+_Design validé le 2026-05-30 — VitalMove_
 
 ## Contexte
 

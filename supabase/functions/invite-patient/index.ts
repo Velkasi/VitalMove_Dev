@@ -72,7 +72,7 @@ Deno.serve(async (req: Request) => {
           full_name: fullName,
           practitioner_id: user.id,
         },
-        redirectTo: `${Deno.env.get('APP_URL') ?? 'kine-saas://'}auth/callback`,
+        redirectTo: `${Deno.env.get('APP_URL') ?? 'vitalmove://'}auth/callback`,
       }
     )
 

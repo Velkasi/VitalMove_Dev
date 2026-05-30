@@ -1,4 +1,4 @@
--- Migration initiale — Kine_SaaS_POC
+-- Migration initiale — VitalMove
 -- Date : 2026-04-06
 -- Description : Schéma complet — practitioners, patients, exercises, videos, programs, planning, progression, RLS, triggers, vues
 
