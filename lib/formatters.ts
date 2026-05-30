@@ -1,5 +1,3 @@
-import { Theme, Colors } from '@/lib/constants'
-
 /** Formate une durée en secondes en "Xmin Ys" ou "Xs" */
 export function formatDuration(seconds: number): string {
   if (seconds < 60) return `${seconds}s`
@@ -18,9 +16,9 @@ export function formatEVA(level: number): string {
 
 /** Formate un pourcentage d'adhérence avec couleur sémantique */
 export function adherenceColor(percent: number): string {
-  if (percent >= 80) return Theme.good
-  if (percent >= 50) return Colors.status.warning
-  return Theme.danger
+  if (percent >= 80) return '#2D9B6F'
+  if (percent >= 50) return '#E07B39'
+  return '#C0392B'
 }
 
 /** Formate la taille d'un fichier en Mo */

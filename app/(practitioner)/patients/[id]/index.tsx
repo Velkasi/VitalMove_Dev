@@ -1,0 +1,18 @@
+// TODO: Fiche patient
+import { View, Text, StyleSheet } from 'react-native'
+import { useLocalSearchParams } from 'expo-router'
+import { Colors } from '@/lib/constants'
+
+export default function PatientDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  return (
+    <View style={styles.container}>
+      <Text style={styles.text}>Fiche patient {id} — TODO</Text>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.bg.main },
+  text: { color: Colors.text.secondary },
+})

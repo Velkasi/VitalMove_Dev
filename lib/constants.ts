@@ -59,21 +59,6 @@ export const TextScale = {
 export type TextSizePref = keyof typeof TextScale
 export const DEFAULT_TEXT_SIZE: TextSizePref = 'confort'
 
-// Préférence de taille texte courante, miroir module du store (uiStore).
-// Permet à `fs()` de scaler sans importer le store (évite la dépendance circulaire :
-// uiStore importe ce module pour TextScale/DEFAULT_TEXT_SIZE à l'init).
-let currentTextSize: TextSizePref = DEFAULT_TEXT_SIZE
-
-// Appelé par uiStore au set / à la réhydratation AsyncStorage.
-export function _setCurrentTextSize(pref: TextSizePref): void {
-  currentTextSize = pref
-}
-
-// Scale une taille en px selon la préférence courante. Source : theme.jsx (`fs`).
-export function fs(px: number): number {
-  return Math.round(px * TextScale[currentTextSize] * 10) / 10
-}
-
 // ─────────────────────────────────────────── Compat historique (valeurs VitalMove)
 export const Colors = {
   primary: {

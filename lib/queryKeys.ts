@@ -6,10 +6,14 @@ export const queryKeys = {
   patients: ['patients'] as const,
   patient: (id: string) => ['patients', id] as const,
 
+  // Practitioners
+  practitioner: (id: string) => ['practitioners', id] as const,
+
   // Programs
   programs: ['programs'] as const,
   program: (id: string) => ['programs', id] as const,
   patientPrograms: (patientId: string) => ['programs', 'patient', patientId] as const,
+  activeProgram: (patientId: string) => ['programs', 'active', patientId] as const,
 
   // Exercises
   exercises: ['exercises'] as const,
@@ -21,8 +25,17 @@ export const queryKeys = {
 
   // Progress
   progress: (patientId: string) => ['progress', patientId] as const,
+  progressHistory: (patientId: string) => ['progress', 'history', patientId] as const,
+  todayProgress: (patientId: string) => ['progress', 'today', patientId] as const,
   adherence: (patientId: string) => ['adherence', patientId] as const,
 
   // Videos
   videoUrl: (videoId: string) => ['videoUrl', videoId] as const,
+
+  // Medications
+  medications: (patientId: string) => ['medications', patientId] as const,
+
+  // Appointments
+  appointments: (patientId: string) => ['appointments', patientId] as const,
+  upcomingAppointment: (patientId: string) => ['appointments', 'upcoming', patientId] as const,
 } as const

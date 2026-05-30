@@ -1,44 +1,63 @@
-// Store client (Zustand) — préférences UI persistées.
-// Pour l'instant : préférence de taille de texte (accessibilité senior).
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
-import {
-  DEFAULT_TEXT_SIZE,
-  TextScale,
-  _setCurrentTextSize,
-  type TextSizePref,
-} from '@/lib/constants'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { DEFAULT_TEXT_SIZE, type TextSizePref } from '@/lib/constants'
 
-interface UIState {
+const TEXT_SIZE_KEY = 'vm.textSize'
+const ONBOARDING_KEY = 'vm.onboardingSeen'
+
+interface UIStore {
+  isLoading: boolean
+  activePatientId: string | null
+  /** Préférence accessibilité — pilote l'échelle de texte de tous les écrans patient. */
   textSize: TextSizePref
-  setTextSize: (pref: TextSizePref) => void
+  /** Onboarding déjà vu (réactif pour piloter la redirection racine). */
+  onboardingSeen: boolean
+  /** Hydratation du stockage persistant terminée. */
+  hydrated: boolean
+  setLoading: (loading: boolean) => void
+  setActivePatient: (id: string | null) => void
+  setTextSize: (size: TextSizePref) => void
+  setOnboardingSeen: (seen: boolean) => void
+  /** Hydrate les préférences persistées (appelé au démarrage). */
+  hydrate: () => Promise<void>
 }
 
-export const useUIStore = create<UIState>()(
-  persist(
-    (set) => ({
-      textSize: DEFAULT_TEXT_SIZE,
-      setTextSize: (pref) => {
-        _setCurrentTextSize(pref)
-        set({ textSize: pref })
-      },
-    }),
-    {
-      name: 'vitalmove-ui',
-      storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ textSize: state.textSize }),
-      onRehydrateStorage: () => (state) => {
-        // Synchronise le miroir module de `fs()` après réhydratation.
-        _setCurrentTextSize(state?.textSize ?? DEFAULT_TEXT_SIZE)
-      },
-    },
-  ),
-)
+export const useUIStore = create<UIStore>((set) => ({
+  isLoading: false,
+  activePatientId: null,
+  textSize: DEFAULT_TEXT_SIZE,
+  onboardingSeen: false,
+  hydrated: false,
 
-// Hook réactif : recompose les composants quand la préférence change.
-// `fs()` module reste utilisable hors composant (styles statiques).
-export function useFs(): (px: number) => number {
-  const textSize = useUIStore((s) => s.textSize)
-  return (px: number) => Math.round(px * TextScale[textSize] * 10) / 10
-}
+  setLoading: (isLoading) => set({ isLoading }),
+  setActivePatient: (activePatientId) => set({ activePatientId }),
+
+  setTextSize: (textSize) => {
+    set({ textSize })
+    AsyncStorage.setItem(TEXT_SIZE_KEY, textSize).catch(() => {})
+  },
+
+  setOnboardingSeen: (onboardingSeen) => {
+    set({ onboardingSeen })
+    AsyncStorage.setItem(ONBOARDING_KEY, onboardingSeen ? '1' : '0').catch(() => {})
+  },
+
+  hydrate: async () => {
+    try {
+      const [storedSize, storedOnb] = await Promise.all([
+        AsyncStorage.getItem(TEXT_SIZE_KEY),
+        AsyncStorage.getItem(ONBOARDING_KEY),
+      ])
+      set({
+        textSize:
+          storedSize === 'standard' || storedSize === 'confort' || storedSize === 'grand'
+            ? storedSize
+            : DEFAULT_TEXT_SIZE,
+        onboardingSeen: storedOnb === '1',
+        hydrated: true,
+      })
+    } catch {
+      set({ hydrated: true })
+    }
+  },
+}))

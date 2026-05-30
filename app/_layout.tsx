@@ -1,56 +1,71 @@
-import {
-  HankenGrotesk_400Regular,
-  HankenGrotesk_500Medium,
-  HankenGrotesk_600SemiBold,
-  HankenGrotesk_700Bold,
-} from '@expo-google-fonts/hanken-grotesk'
-import {
-  Newsreader_500Medium,
-  Newsreader_600SemiBold,
-} from '@expo-google-fonts/newsreader'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useFonts } from 'expo-font'
-import { Slot } from 'expo-router'
-import * as SplashScreen from 'expo-splash-screen'
+import { Slot, useRouter, useSegments } from 'expo-router'
 import { useEffect } from 'react'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-
-SplashScreen.preventAutoHideAsync()
+import { Toast } from '@/components/ui/Toast'
+import { useAuthStore } from '@/stores/authStore'
+import { useUIStore } from '@/stores/uiStore'
+import { supabase } from '@/services/supabase'
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5,
+      staleTime: 1000 * 60 * 5, // 5 minutes
       retry: 1,
     },
   },
 })
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    HankenGrotesk_400Regular,
-    HankenGrotesk_500Medium,
-    HankenGrotesk_600SemiBold,
-    HankenGrotesk_700Bold,
-    Newsreader_500Medium,
-    Newsreader_600SemiBold,
-  })
+  const { session, role, setSession } = useAuthStore()
+  const { hydrated, onboardingSeen, hydrate } = useUIStore()
+  const segments = useSegments()
+  const router = useRouter()
+
+  // Hydrate les préférences persistées (onboarding, taille de texte).
+  useEffect(() => {
+    hydrate()
+  }, [])
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync()
-    }
-  }, [fontsLoaded, fontError])
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session)
+    })
+    return () => subscription.unsubscribe()
+  }, [])
 
-  if (!fontsLoaded && !fontError) {
-    return null
-  }
+  useEffect(() => {
+    if (!hydrated) return
+
+    const onOnboarding = segments[0] === 'onboarding'
+
+    // Premier lancement : onboarding avant tout.
+    if (!onboardingSeen) {
+      if (!onOnboarding) router.replace('/onboarding')
+      return
+    }
+    if (onOnboarding) return // l'écran se chargera de rediriger à la fin
+
+    if (!session) {
+      router.replace('/(auth)/login')
+      return
+    }
+    if (role === 'practitioner') {
+      router.replace('/(practitioner)')
+    } else if (role === 'patient') {
+      router.replace('/(patient)')
+    }
+  }, [hydrated, onboardingSeen, session, role])
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <Slot />
+        <QueryClientProvider client={queryClient}>
+          <Slot />
+          <Toast />
+        </QueryClientProvider>
       </SafeAreaProvider>
-    </QueryClientProvider>
+    </GestureHandlerRootView>
   )
 }

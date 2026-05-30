@@ -29,6 +29,8 @@ export interface Patient {
   pathology: string | null
   notes: string | null
   is_active: boolean
+  emergency_contact_name: string | null
+  emergency_contact_phone: string | null
   created_at: string
   updated_at: string
 }
@@ -101,6 +103,20 @@ export interface PatientProgram {
   program?: Program
 }
 
+// Formes "détail" telles que renvoyées par Supabase avec embeds imbriqués
+// (les clés correspondent aux noms de tables : `programs`, `program_exercises`, `exercises`).
+export interface ProgramExerciseDetail extends ProgramExercise {
+  exercises?: Exercise
+}
+
+export interface ProgramDetail extends Program {
+  program_exercises?: ProgramExerciseDetail[]
+}
+
+export interface PatientProgramDetail extends PatientProgram {
+  programs?: ProgramDetail
+}
+
 export interface ScheduleEntry {
   id: string
   patient_id: string
@@ -125,6 +141,37 @@ export interface ProgressTracking {
   patient_notes: string | null
   video_watch_percent: number | null
   created_at: string
+}
+
+export interface Medication {
+  id: string
+  patient_id: string
+  name: string
+  dose: string | null
+  schedule_time: string | null
+  active: boolean
+  created_at: string
+  updated_at: string
+  intakes?: MedicationIntake[]
+}
+
+export interface MedicationIntake {
+  id: string
+  medication_id: string
+  intake_date: string
+  taken_at: string
+}
+
+export interface Appointment {
+  id: string
+  patient_id: string
+  practitioner_id: string
+  scheduled_at: string
+  place: string | null
+  status: 'scheduled' | 'completed' | 'cancelled'
+  notes: string | null
+  created_at: string
+  updated_at: string
 }
 
 export interface PatientAdherence {

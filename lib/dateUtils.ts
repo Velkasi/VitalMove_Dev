@@ -29,3 +29,33 @@ export function daysBetween(from: string, to: string): number {
   const b = new Date(to).getTime()
   return Math.round((b - a) / (1000 * 60 * 60 * 24))
 }
+
+/** "Mercredi 28 mai" — date longue en français, capitalisée. */
+export function formatLongFrDate(date: Date = new Date()): string {
+  const s = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+/** "14:30" — heure d'un timestamp ISO. */
+export function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+}
+
+/** Salutation selon l'heure (Bonjour / Bonsoir). */
+export function greeting(date: Date = new Date()): string {
+  const h = date.getHours()
+  return h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour'
+}
+
+/** Premier prénom d'un nom complet. */
+export function firstName(fullName?: string | null): string {
+  if (!fullName) return ''
+  return fullName.trim().split(/\s+/)[0]
+}
+
+/** Initiales (max 2) d'un nom complet. */
+export function initials(fullName?: string | null): string {
+  if (!fullName) return '?'
+  const parts = fullName.trim().split(/\s+/)
+  return (parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')
+}
