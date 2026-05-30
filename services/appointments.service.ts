@@ -23,7 +23,7 @@ export async function getUpcomingAppointment(patientId: string): Promise<Appoint
     .limit(1)
     .maybeSingle()
   if (error) throw error
-  return data
+  return data as Appointment | null
 }
 
 export async function createAppointment(appointment: {
@@ -45,7 +45,7 @@ export async function createAppointment(appointment: {
     .select()
     .single()
   if (error) throw error
-  return data
+  return data as Appointment
 }
 
 export async function updateAppointment(
@@ -54,12 +54,12 @@ export async function updateAppointment(
 ): Promise<Appointment> {
   const { data, error } = await supabase
     .from('appointments')
-    .update(updates)
+    .update(updates as never)
     .eq('id', id)
     .select()
     .single()
   if (error) throw error
-  return data
+  return data as Appointment
 }
 
 export async function cancelAppointment(id: string): Promise<void> {

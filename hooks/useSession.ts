@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { useActiveProgram } from '@/hooks/usePrograms'
 import { useTodayProgress } from '@/hooks/useProgress'
-import type { Exercise } from '@/types/app.types'
+import type { Exercise, ProgressTracking } from '@/types/app.types'
 
 export interface SessionExercise {
   programExerciseId: string
@@ -35,7 +35,7 @@ export function useTodaySession(patientId: string) {
   const exercises = useMemo<SessionExercise[]>(() => {
     const pes = programQ.data?.programs?.program_exercises ?? []
     const doneIds = new Set(
-      (progressQ.data ?? []).filter((p) => p.completed_at).map((p) => p.program_exercise_id)
+      ((progressQ.data ?? []) as ProgressTracking[]).filter((p) => p.completed_at).map((p) => p.program_exercise_id)
     )
     return [...pes]
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))

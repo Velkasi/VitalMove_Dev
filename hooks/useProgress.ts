@@ -2,10 +2,26 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   logProgress,
   getPatientAdherence,
+  getAllAdherence,
+  getRecentPainAlerts,
   getProgressHistory,
   getTodayProgress,
 } from '@/services/progress.service'
 import { queryKeys } from '@/lib/queryKeys'
+
+export function useAllAdherence() {
+  return useQuery({
+    queryKey: queryKeys.allAdherence,
+    queryFn: getAllAdherence,
+  })
+}
+
+export function usePainAlerts(threshold = 7) {
+  return useQuery({
+    queryKey: queryKeys.painAlerts,
+    queryFn: () => getRecentPainAlerts(threshold),
+  })
+}
 
 export function usePatientAdherence(patientId: string) {
   return useQuery({

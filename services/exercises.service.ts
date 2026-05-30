@@ -1,4 +1,4 @@
-// TODO: CRUD exercices — côté praticien
+// CRUD exercices — côté praticien
 import { supabase } from './supabase'
 import type { Exercise } from '@/types/app.types'
 
@@ -8,7 +8,7 @@ export async function getExercises(): Promise<Exercise[]> {
     .select('*, videos(*)')
     .order('title')
   if (error) throw error
-  return data
+  return data as Exercise[]
 }
 
 export async function getExercise(id: string): Promise<Exercise> {
@@ -18,7 +18,7 @@ export async function getExercise(id: string): Promise<Exercise> {
     .eq('id', id)
     .single()
   if (error) throw error
-  return data
+  return data as Exercise
 }
 
 export async function createExercise(
@@ -26,22 +26,22 @@ export async function createExercise(
 ): Promise<Exercise> {
   const { data, error } = await supabase
     .from('exercises')
-    .insert(exercise)
+    .insert(exercise as never)
     .select()
     .single()
   if (error) throw error
-  return data
+  return data as Exercise
 }
 
 export async function updateExercise(id: string, updates: Partial<Exercise>): Promise<Exercise> {
   const { data, error } = await supabase
     .from('exercises')
-    .update(updates)
+    .update(updates as never)
     .eq('id', id)
     .select()
     .single()
   if (error) throw error
-  return data
+  return data as Exercise
 }
 
 export async function deleteExercise(id: string): Promise<void> {

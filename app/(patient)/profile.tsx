@@ -22,6 +22,7 @@ import { usePatientId } from '@/hooks/usePatientId'
 import { usePatient } from '@/hooks/usePatients'
 import { usePractitioner } from '@/hooks/usePractitioner'
 import { useMedications, useLogIntake, useRemoveIntake } from '@/hooks/useMedications'
+import type { Medication } from '@/types/app.types'
 import { useTodaySession } from '@/hooks/useSession'
 import { useUIStore } from '@/stores/uiStore'
 import { useAuthStore } from '@/stores/authStore'
@@ -64,7 +65,7 @@ export default function PatientProfileScreen() {
   const patient = patientQ.data
   const age = computeAge(patient?.birth_date)
   const today = todayISO()
-  const meds = medsQ.data ?? []
+  const meds: Medication[] = medsQ.data ?? []
 
   const toggleIntake = (medId: string, taken: boolean) => {
     if (taken) removeIntake.mutate({ medicationId: medId, intakeDate: today })

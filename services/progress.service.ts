@@ -64,3 +64,29 @@ export async function getPatientAdherence(patientId: string): Promise<PatientAdh
   if (error) throw error
   return data as PatientAdherence[]
 }
+
+/** Adhérence de tous les patients du praticien (RLS limite à ses patients). */
+export async function getAllAdherence(): Promise<PatientAdherence[]> {
+  const { data, error } = await supabase.from('patient_adherence').select('*')
+  if (error) throw error
+  return data as PatientAdherence[]
+}
+
+export interface PainAlert {
+  patient_id: string
+  scheduled_date: string
+  pain_level: number
+}
+
+/** Alertes douleur élevée (≥ threshold) récentes — pour le dashboard praticien. */
+export async function getRecentPainAlerts(threshold = 7, sinceDays = 14): Promise<PainAlert[]> {
+  const since = new Date(Date.now() - sinceDays * 86400000).toISOString().split('T')[0]
+  const { data, error } = await supabase
+    .from('progress_tracking')
+    .select('patient_id, scheduled_date, pain_level')
+    .gte('pain_level', threshold)
+    .gte('scheduled_date', since)
+    .order('scheduled_date', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as PainAlert[]
+}

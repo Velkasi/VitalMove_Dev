@@ -14,6 +14,7 @@ export default function PractitionerLayout() {
   return (
     <Tabs
       screenOptions={{
+        headerShown: false, // chaque écran dessine son propre en-tête (cohérence patient)
         tabBarActiveTintColor: Theme.primary,
         tabBarInactiveTintColor: Theme.textFaint,
         tabBarStyle: {
@@ -25,10 +26,6 @@ export default function PractitionerLayout() {
           paddingBottom: 24,
         },
         tabBarLabelStyle: { fontFamily: Fonts.bodyMedium, fontSize: 11.5, letterSpacing: 0.1 },
-        headerStyle: { backgroundColor: Theme.bg, shadowColor: 'transparent', elevation: 0, borderBottomWidth: 0 },
-        headerTintColor: Theme.text,
-        headerTitleStyle: { fontFamily: Fonts.display, fontSize: 22, color: Theme.text },
-        headerShadowVisible: false,
       }}
     >
       <Tabs.Screen

@@ -21,6 +21,8 @@ export const queryKeys = {
 
   // Schedule
   schedule: (patientId: string) => ['schedule', patientId] as const,
+  scheduleRange: (patientId: string, from: string, to: string) =>
+    ['schedule', patientId, from, to] as const,
   todaySchedule: (patientId: string) => ['schedule', 'today', patientId] as const,
 
   // Progress
@@ -28,6 +30,8 @@ export const queryKeys = {
   progressHistory: (patientId: string) => ['progress', 'history', patientId] as const,
   todayProgress: (patientId: string) => ['progress', 'today', patientId] as const,
   adherence: (patientId: string) => ['adherence', patientId] as const,
+  allAdherence: ['adherence', 'all'] as const,
+  painAlerts: ['progress', 'alerts'] as const,
 
   // Videos
   videoUrl: (videoId: string) => ['videoUrl', videoId] as const,

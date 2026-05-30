@@ -1,6 +1,20 @@
-// TODO: CRUD patients — côté praticien
 import { supabase } from './supabase'
 import type { Patient } from '@/types/app.types'
+
+/** Invite un patient par email (magic link) via l'edge function invite-patient. */
+export async function invitePatient(params: {
+  email: string
+  fullName: string
+  pathology?: string
+}): Promise<{ patientId: string }> {
+  const { data, error } = await supabase.functions.invoke<{ success: boolean; patientId: string; error?: string }>(
+    'invite-patient',
+    { body: { email: params.email, fullName: params.fullName, pathology: params.pathology } }
+  )
+  if (error) throw error
+  if (!data?.success) throw new Error(data?.error ?? "Échec de l'invitation")
+  return { patientId: data.patientId }
+}
 
 export async function getPatients(): Promise<Patient[]> {
   const { data, error } = await supabase

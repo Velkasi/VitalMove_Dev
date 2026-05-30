@@ -19,6 +19,7 @@ import {
   useFs,
 } from '@/components/patient/vm'
 import { Fonts } from '@/lib/constants'
+import type { Medication } from '@/types/app.types'
 import { EmergencySheet } from '@/components/patient/EmergencySheet'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { usePatientId } from '@/hooks/usePatientId'
@@ -51,7 +52,7 @@ export default function PatientHomeScreen() {
   const trend = painTrend(pain)
 
   const today = todayISO()
-  const meds = medsQ.data ?? []
+  const meds: Medication[] = medsQ.data ?? []
   const nextMed = meds.find((m) => !(m.intakes ?? []).some((i) => i.intake_date === today))
 
   const { doneCount, total, progress, totalMinutes, programTitle, exercises } = session

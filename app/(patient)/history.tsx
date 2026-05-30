@@ -22,6 +22,7 @@ import {
   sessionsThisMonth,
 } from '@/lib/sessionStats'
 import { daysBetween, todayISO } from '@/lib/dateUtils'
+import type { ProgressTracking } from '@/types/app.types'
 
 export default function PatientProgressScreen() {
   const fs = useFs()
@@ -29,7 +30,7 @@ export default function PatientProgressScreen() {
   const historyQ = useProgressHistory(patientId)
   const session = useTodaySession(patientId)
 
-  const history = historyQ.data ?? []
+  const history: ProgressTracking[] = historyQ.data ?? []
   const streak = computeStreak(history)
   const week = weekSeries(history)
   const weekDone = week.filter((d) => d.done).length
