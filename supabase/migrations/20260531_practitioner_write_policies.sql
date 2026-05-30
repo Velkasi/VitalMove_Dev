@@ -41,5 +41,24 @@ create policy "schedule_entries_practitioner_write" on schedule_entries
     )
   );
 
+-- videos : le praticien gère les vidéos de SES exercices.
+drop policy if exists "videos_practitioner_write" on videos;
+create policy "videos_practitioner_write" on videos
+  for all
+  using (
+    exists (
+      select 1 from exercises e
+      where e.id = videos.exercise_id
+      and e.practitioner_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from exercises e
+      where e.id = videos.exercise_id
+      and e.practitioner_id = (select auth.uid())
+    )
+  );
+
 -- La vue d'adhérence respecte désormais la RLS des tables sous-jacentes.
 alter view public.patient_adherence set (security_invoker = on);
