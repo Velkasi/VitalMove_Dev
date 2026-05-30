@@ -25,21 +25,16 @@ export async function registerPractitioner(params: {
       data: {
         role: 'practitioner' as UserRole,
         full_name: params.fullName,
+        specialty: params.specialty ?? null,
       },
     },
   })
   if (error) throw error
 
-  // Créer le profil praticien après inscription
-  if (data.user) {
-    const { error: profileError } = await supabase.from('practitioners').insert({
-      id: data.user.id,
-      full_name: params.fullName,
-      specialty: params.specialty ?? null,
-    })
-    if (profileError) throw profileError
-  }
-
+  // Le profil praticien est créé automatiquement par le trigger DB
+  // `handle_new_practitioner` (migration auto_create_practitioner_profile),
+  // qui lit role/full_name/specialty depuis le metadata — pas d'insert client
+  // (la RLS bloquerait l'insert tant que la session n'est pas confirmée).
   return data
 }
 
