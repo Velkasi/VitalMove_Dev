@@ -1,7 +1,31 @@
-import { Tabs } from 'expo-router'
+import { useEffect } from 'react'
+import { Tabs, useRouter } from 'expo-router'
 import { Icon, T } from '@/components/patient/vm'
+import { usePatientId } from '@/hooks/usePatientId'
+import {
+  configureNotificationHandler,
+  registerPatientPushToken,
+  addNotificationTapListener,
+} from '@/lib/notifications'
 
 export default function PatientLayout() {
+  const router = useRouter()
+  const patientId = usePatientId()
+
+  useEffect(() => {
+    configureNotificationHandler()
+  }, [])
+
+  // Enregistre le token push du patient connecté.
+  useEffect(() => {
+    if (patientId) void registerPatientPushToken(patientId)
+  }, [patientId])
+
+  // Tap sur une notification de rappel → écran "Aujourd'hui".
+  useEffect(() => {
+    return addNotificationTapListener(() => router.replace('/(patient)'))
+  }, [router])
+
   return (
     <Tabs
       screenOptions={{

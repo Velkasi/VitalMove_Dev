@@ -24,12 +24,16 @@ import { supabase } from '@/services/supabase'
 
 // Police de corps par défaut sur tous les <Text>/<TextInput> (typo VitalMove).
 // Les titres éditoriaux appliquent Fonts.display (Newsreader) explicitement.
-const RNText = Text as unknown as { defaultProps?: { style?: unknown } }
-const RNTextInput = TextInput as unknown as { defaultProps?: { style?: unknown } }
+const RNText = Text as unknown as { defaultProps?: { style?: unknown; maxFontSizeMultiplier?: number } }
+const RNTextInput = TextInput as unknown as { defaultProps?: { style?: unknown; maxFontSizeMultiplier?: number } }
 RNText.defaultProps = RNText.defaultProps || {}
 RNText.defaultProps.style = [{ fontFamily: Fonts.body }, RNText.defaultProps.style]
+// Le texte grandit avec les réglages système (accessibilité senior) mais on plafonne
+// le facteur pour éviter de casser les layouts en très grande taille.
+RNText.defaultProps.maxFontSizeMultiplier = 1.6
 RNTextInput.defaultProps = RNTextInput.defaultProps || {}
 RNTextInput.defaultProps.style = [{ fontFamily: Fonts.body }, RNTextInput.defaultProps.style]
+RNTextInput.defaultProps.maxFontSizeMultiplier = 1.6
 
 const queryClient = new QueryClient({
   defaultOptions: {

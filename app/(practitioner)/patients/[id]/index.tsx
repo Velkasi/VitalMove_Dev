@@ -1,4 +1,5 @@
 // Fiche patient — infos, progression (streak/douleur/adhérence), programmes attribués.
+import { useEffect } from 'react'
 import { View, Text } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Screen, Card, Btn, Tag, Icon, IconTile, SectionLabel, Reveal, T, useFs } from '@/components/patient/vm'
@@ -11,6 +12,7 @@ import { usePatientPrograms } from '@/hooks/usePrograms'
 import { useProgressHistory, usePatientAdherence } from '@/hooks/useProgress'
 import { computeStreak, painSeries, painTrend } from '@/lib/sessionStats'
 import { formatLongFrDate } from '@/lib/dateUtils'
+import { logAudit } from '@/services/audit.service'
 import type { PatientProgram, PatientAdherence } from '@/types/app.types'
 
 const STATUS_LABEL: Record<string, string> = {
@@ -27,6 +29,11 @@ export default function PatientDetailScreen() {
   const programsQ = usePatientPrograms(patientId)
   const historyQ = useProgressHistory(patientId)
   const adherenceQ = usePatientAdherence(patientId)
+
+  // Journalisation RGPD : accès praticien à une fiche patient.
+  useEffect(() => {
+    if (patientId) void logAudit('view_patient', 'patients', patientId)
+  }, [patientId])
 
   const streak = computeStreak(historyQ.data ?? [])
   const pain = painSeries(historyQ.data ?? [])

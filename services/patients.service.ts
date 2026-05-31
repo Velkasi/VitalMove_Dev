@@ -47,6 +47,15 @@ export async function updatePatient(id: string, updates: Partial<Patient>): Prom
   return data
 }
 
+/** Enregistre le token Expo Push du patient (pour les rappels). */
+export async function savePushToken(patientId: string, token: string): Promise<void> {
+  const { error } = await supabase
+    .from('patients')
+    .update({ push_token: token } as never)
+    .eq('id', patientId)
+  if (error) throw error
+}
+
 export async function deactivatePatient(id: string): Promise<void> {
   const { error } = await supabase
     .from('patients')

@@ -115,7 +115,11 @@ export function Card({
   }
   if (onPress) {
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [base, pressed && styles.pressed, style]}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        style={({ pressed }) => [base, pressed && styles.pressed, style]}
+      >
         {children}
       </Pressable>
     )

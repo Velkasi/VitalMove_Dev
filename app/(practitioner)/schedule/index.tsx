@@ -72,11 +72,11 @@ export default function ScheduleScreen() {
           {/* Navigation semaine */}
           <Reveal delay={120}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <IconBtn name="chevronL" label="Semaine précédente" size={40} onPress={() => setWeekOffset((w) => w - 1)} />
+              <IconBtn name="chevronL" label="Semaine précédente" size={44} onPress={() => setWeekOffset((w) => w - 1)} />
               <Text style={{ fontFamily: Fonts.bodySemibold, fontSize: fs(14.5), color: T.text }}>
                 {weekStart.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} – {weekEnd.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
               </Text>
-              <IconBtn name="chevronR" label="Semaine suivante" size={40} onPress={() => setWeekOffset((w) => w + 1)} />
+              <IconBtn name="chevronR" label="Semaine suivante" size={44} onPress={() => setWeekOffset((w) => w + 1)} />
             </View>
           </Reveal>
 
