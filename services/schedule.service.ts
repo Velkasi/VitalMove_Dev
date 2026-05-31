@@ -25,9 +25,10 @@ export async function generateScheduleEntries(params: {
   const sessionDays = new Set(sessionWeekdays(params.frequency))
   const start = new Date(params.startDate + 'T00:00:00')
   const totalDays = Math.max(1, params.weeks) * 7
-  const rows: Array<
-    Pick<ScheduleEntry, 'patient_id' | 'patient_program_id' | 'scheduled_date' | 'day_of_week' | 'is_rest_day'>
-  > = []
+  const rows: Pick<
+    ScheduleEntry,
+    'patient_id' | 'patient_program_id' | 'scheduled_date' | 'day_of_week' | 'is_rest_day'
+  >[] = []
 
   for (let i = 0; i < totalDays; i++) {
     const d = new Date(start.getTime() + i * 86400000)

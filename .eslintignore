@@ -1,0 +1,8 @@
+node_modules/
+dist/
+web-build/
+.expo/
+# Edge Functions Deno : runtime Deno (imports URL esm.sh) — hors périmètre ESLint Node/Expo
+supabase/functions/
+# Prototype design (handoff Claude Design, HTML/Babel via CDN) — référence, pas du code app
+design/

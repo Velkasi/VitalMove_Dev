@@ -2,7 +2,7 @@
 // Vidéo via URL signée (Edge Function generate-video-url, TTL 1h) + fallback.
 // La validation écrit dans progress_tracking (sets_completed, pain_level,
 // completed_at, video_watch_percent) pour chaque exercice de la séance.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { View, Text, Pressable, ScrollView, ActivityIndicator } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'

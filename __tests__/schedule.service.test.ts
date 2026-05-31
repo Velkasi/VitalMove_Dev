@@ -33,12 +33,12 @@ describe('generateScheduleEntries', () => {
     expect(count).toBe(6) // 2 semaines × 3 séances
     expect(mockInsert).toHaveBeenCalledTimes(1)
 
-    const rows = mockInsert.mock.calls[0][0] as Array<{
+    const rows = mockInsert.mock.calls[0][0] as {
       day_of_week: number
       is_rest_day: boolean
       scheduled_date: string
       patient_id: string
-    }>
+    }[]
     expect(rows).toHaveLength(6)
     const allowed = new Set(sessionWeekdays(3))
     for (const r of rows) {

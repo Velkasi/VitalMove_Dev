@@ -1,7 +1,7 @@
 // Bibliothèque de programmes du praticien.
 import { View, Text } from 'react-native'
 import { useRouter } from 'expo-router'
-import { Screen, Card, Btn, Tag, Icon, IconTile, Reveal, T, useFs } from '@/components/patient/vm'
+import { Screen, Card, Btn, Icon, IconTile, Reveal, T, useFs } from '@/components/patient/vm'
 import { ScreenHeader } from '@/components/layout/ScreenHeader'
 import { EmptyState } from '@/components/layout/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'

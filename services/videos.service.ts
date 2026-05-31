@@ -2,8 +2,6 @@
 import { supabase } from './supabase'
 import type { SignedVideoUrlResponse, Video } from '@/types/app.types'
 
-const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL!
-
 export async function getSignedVideoUrl(videoId: string): Promise<string> {
   const { data, error } = await supabase.functions.invoke<SignedVideoUrlResponse>(
     'generate-video-url',
