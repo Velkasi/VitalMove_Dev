@@ -1,12 +1,14 @@
 // Dashboard praticien — patients actifs, adhérence (vue patient_adherence), alertes douleur.
-import { View, Text } from 'react-native'
+import { View, Text, Alert } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Screen, Card, Btn, Ring, Tag, Icon, IconTile, SectionLabel, Reveal, T, useFs } from '@/components/patient/vm'
 import { ScreenHeader } from '@/components/layout/ScreenHeader'
 import { EmptyState } from '@/components/layout/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { Toast } from '@/components/ui/Toast'
 import { Fonts } from '@/lib/constants'
 import { useAuthStore } from '@/stores/authStore'
+import { useAuth } from '@/hooks/useAuth'
 import { usePatients } from '@/hooks/usePatients'
 import { usePractitioner } from '@/hooks/usePractitioner'
 import { useAllAdherence, usePainAlerts } from '@/hooks/useProgress'
@@ -18,6 +20,26 @@ export default function PractitionerDashboard() {
   const fs = useFs()
   const router = useRouter()
   const practitionerId = useAuthStore((s) => s.session?.user?.id) ?? ''
+
+  const { signOut } = useAuth()
+
+  function handleLogout() {
+    Alert.alert('Se déconnecter', 'Voulez-vous vraiment vous déconnecter ?', [
+      { text: 'Annuler', style: 'cancel' },
+      {
+        text: 'Se déconnecter',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await signOut()
+            // Le RootLayout redirige vers le login via onAuthStateChange.
+          } catch (err) {
+            Toast.show({ type: 'error', text1: 'Déconnexion impossible', text2: err instanceof Error ? err.message : undefined })
+          }
+        },
+      },
+    ])
+  }
 
   const practitionerQ = usePractitioner(practitionerId)
   const patientsQ = usePatients()
@@ -142,6 +164,10 @@ export default function PractitionerDashboard() {
           <Btn title="Inviter un patient" icon="plus" variant="soft" full onPress={() => router.push('/(practitioner)/patients/create')} />
         </Reveal>
       ) : null}
+
+      <Reveal delay={280}>
+        <Btn title="Se déconnecter" icon="arrowR" variant="ghost" full onPress={handleLogout} />
+      </Reveal>
     </Screen>
   )
 }
