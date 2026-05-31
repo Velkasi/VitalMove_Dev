@@ -1,8 +1,17 @@
 import { useState } from 'react'
-import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { registerPractitioner } from '@/services/auth.service'
+import { Toast } from '@/components/ui/Toast'
 import { Colors, BorderRadius, Spacing, FontSize, Fonts } from '@/lib/constants'
+
+// Complexité minimale (Google Play / bonne pratique) : ≥ 8 caractères, 1 majuscule, 1 chiffre.
+function passwordIssue(pw: string): string | null {
+  if (pw.length < 8) return 'Le mot de passe doit contenir au moins 8 caractères.'
+  if (!/[A-Z]/.test(pw)) return 'Le mot de passe doit contenir au moins une majuscule.'
+  if (!/[0-9]/.test(pw)) return 'Le mot de passe doit contenir au moins un chiffre.'
+  return null
+}
 
 export default function RegisterScreen() {
   const router = useRouter()
@@ -13,23 +22,21 @@ export default function RegisterScreen() {
 
   async function handleRegister() {
     if (!fullName || !email || !password) {
-      Alert.alert('Erreur', 'Veuillez renseigner votre nom, email et mot de passe.')
+      Toast.show({ type: 'error', text1: 'Veuillez renseigner nom, email et mot de passe.' })
       return
     }
-    if (password.length < 6) {
-      Alert.alert('Erreur', 'Le mot de passe doit contenir au moins 6 caractères.')
+    const pwIssue = passwordIssue(password)
+    if (pwIssue) {
+      Toast.show({ type: 'error', text1: 'Mot de passe trop faible', text2: pwIssue })
       return
     }
     setIsLoading(true)
     try {
       await registerPractitioner({ email: email.trim(), password, fullName: fullName.trim() })
-      Alert.alert(
-        'Compte créé',
-        'Votre compte praticien a été créé. Vous pouvez maintenant vous connecter.',
-        [{ text: 'OK', onPress: () => router.replace('/(auth)/login') }],
-      )
+      Toast.show({ type: 'success', text1: 'Compte créé', text2: 'Vous pouvez maintenant vous connecter.' })
+      router.replace('/(auth)/login')
     } catch (err) {
-      Alert.alert('Inscription impossible', err instanceof Error ? err.message : 'Une erreur est survenue.')
+      Toast.show({ type: 'error', text1: 'Inscription impossible', text2: err instanceof Error ? err.message : undefined })
     } finally {
       setIsLoading(false)
     }
@@ -67,6 +74,7 @@ export default function RegisterScreen() {
         secureTextEntry
         placeholderTextColor={Colors.text.disabled}
       />
+      <Text style={styles.hint}>Au moins 8 caractères, une majuscule et un chiffre.</Text>
 
       <TouchableOpacity
         style={[styles.button, isLoading && styles.buttonDisabled]}
@@ -115,6 +123,14 @@ const styles = StyleSheet.create({
     fontSize: FontSize.md,
     color: Colors.text.primary,
     marginBottom: Spacing.md,
+  },
+  hint: {
+    fontFamily: Fonts.body,
+    fontSize: FontSize.sm,
+    color: Colors.text.secondary,
+    marginTop: -Spacing.sm,
+    marginBottom: Spacing.md,
+    paddingHorizontal: 2,
   },
   button: {
     backgroundColor: Colors.primary[500],

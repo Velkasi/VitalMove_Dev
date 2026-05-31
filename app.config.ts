@@ -10,6 +10,13 @@ export default {
       'expo-router',
       'expo-notifications',
       'expo-av',
+      [
+        'expo-image-picker',
+        {
+          photosPermission:
+            'VitalMove a besoin d\'accéder à vos vidéos pour illustrer les exercices de rééducation.',
+        },
+      ],
     ],
     ios: {
       bundleIdentifier: 'com.vitalmove.app',

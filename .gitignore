@@ -37,3 +37,6 @@ supabase/.temp
 
 # TypeScript auto-generated
 types/database.types.ts
+
+# Google Play service account (secret)
+play-service-account.json
