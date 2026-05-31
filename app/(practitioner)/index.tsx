@@ -32,9 +32,11 @@ export default function PractitionerDashboard() {
         onPress: async () => {
           try {
             await signOut()
-            // Le RootLayout redirige vers le login via onAuthStateChange.
           } catch (err) {
             Toast.show({ type: 'error', text1: 'Déconnexion impossible', text2: err instanceof Error ? err.message : undefined })
+          } finally {
+            // Redirection explicite (en plus de la garde du RootLayout).
+            router.replace('/(auth)/login')
           }
         },
       },

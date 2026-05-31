@@ -5,8 +5,13 @@ export function useAuth() {
   const { session, role } = useAuthStore()
 
   const handleSignOut = async () => {
-    await signOut()
-    useAuthStore.getState().signOut()
+    // On vide le store quoi qu'il arrive : même si l'appel réseau Supabase
+    // échoue (session déjà expirée, hors-ligne…), l'UI doit revenir au login.
+    try {
+      await signOut()
+    } finally {
+      useAuthStore.getState().signOut()
+    }
   }
 
   return {
