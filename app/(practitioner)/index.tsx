@@ -1,5 +1,5 @@
 // Dashboard praticien — patients actifs, adhérence (vue patient_adherence), alertes douleur.
-import { View, Text, Alert } from 'react-native'
+import { View, Text, Alert, Platform } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Screen, Card, Btn, Ring, Tag, Icon, IconTile, SectionLabel, Reveal, T, useFs } from '@/components/patient/vm'
 import { ScreenHeader } from '@/components/layout/ScreenHeader'
@@ -23,23 +23,27 @@ export default function PractitionerDashboard() {
 
   const { signOut } = useAuth()
 
+  async function doLogout() {
+    try {
+      await signOut()
+    } catch (err) {
+      Toast.show({ type: 'error', text1: 'Déconnexion impossible', text2: err instanceof Error ? err.message : undefined })
+    } finally {
+      // Redirection explicite (en plus de la garde du RootLayout).
+      router.replace('/(auth)/login')
+    }
+  }
+
   function handleLogout() {
+    // Alert.alert (avec boutons) n'est pas géré par React Native Web → fallback window.confirm.
+    if (Platform.OS === 'web') {
+      const ok = typeof window !== 'undefined' ? window.confirm('Voulez-vous vraiment vous déconnecter ?') : true
+      if (ok) void doLogout()
+      return
+    }
     Alert.alert('Se déconnecter', 'Voulez-vous vraiment vous déconnecter ?', [
       { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Se déconnecter',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await signOut()
-          } catch (err) {
-            Toast.show({ type: 'error', text1: 'Déconnexion impossible', text2: err instanceof Error ? err.message : undefined })
-          } finally {
-            // Redirection explicite (en plus de la garde du RootLayout).
-            router.replace('/(auth)/login')
-          }
-        },
-      },
+      { text: 'Se déconnecter', style: 'destructive', onPress: () => void doLogout() },
     ])
   }
 
